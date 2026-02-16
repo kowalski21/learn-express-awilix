@@ -6,6 +6,7 @@ import path from "node:path";
 import { createAuthHandler } from "./auth.js";
 import { scopePerRequest } from "./middleware/scope-per-request.js";
 import { createAuthenticate } from "./middleware/authenticate.js";
+import { errorHandler } from "./middleware/error-handler.js";
 import { createExpressLogger } from "./logger.js";
 import container from "./container.js";
 import { setupRestateRouter } from "./routers/restate.js";
@@ -43,16 +44,16 @@ export default async function createApp(): Promise<express.Application> {
       items: [
         {
           quantity: 4,
-          productId: "djsdjsfojsdofj",
+          productId: "lxh897xhey",
         },
       ],
       amount: 500,
     });
 
-    const eventBus = req.container.resolve("eventBus");
+    // const eventBus = req.container.resolve("eventBus");
 
-    eventBus.emit({ name: "test.event", data: { username: "devops", version: "v1" } });
-    res.json({ message: "Hello World" });
+    // eventBus.emit({ name: "test.event", data: { username: "devops", version: "v1" } });
+    res.json({ message: "Hello World", result });
   });
 
   app.get("/api/me", authenticate, (req, res) => {
@@ -84,6 +85,8 @@ export default async function createApp(): Promise<express.Application> {
       mimetype: req.file.mimetype,
     });
   });
+
+  app.use(errorHandler);
 
   return app;
 }
