@@ -11,7 +11,7 @@ yarn test             # Run tests with Japa
 yarn test:watch       # Run tests in watch mode
 ```
 
-All scripts use `tsx` with `-r tsconfig-paths/register` for path alias resolution.
+All scripts use `tsx` for execution. Path aliases are resolved natively by `tsx`.
 
 ## Architecture
 
@@ -30,7 +30,7 @@ Express app using **Awilix** for dependency injection, **Pino** for logging, **Z
 
 ### Path aliases
 
-`@/*` maps to `src/*`, configured in `tsconfig.json` paths and resolved at runtime by `tsconfig-paths`. Use `@/` for cross-boundary imports (e.g., tests importing src), relative imports within `src/` are fine.
+`@/*` maps to `src/*`, configured in `tsconfig.json` paths and resolved at runtime by `tsx`. Use `@/` for cross-boundary imports (e.g., tests importing src), relative imports within `src/` are fine.
 
 ## Testing
 
@@ -42,7 +42,8 @@ Uses **Japa** (`@japa/runner` v5) with `@japa/assert` and `@japa/api-client` plu
 
 ## TypeScript
 
-- `module: "Node16"`, `moduleResolution: "Node16"`, `strict: true`
+- `"type": "module"` in `package.json` (ESM project)
+- `module: "NodeNext"`, `moduleResolution: "NodeNext"`, `strict: true`
 - Custom type declarations in `src/types/` (Express request augmentation, pino-http-print)
 
 ## Git
