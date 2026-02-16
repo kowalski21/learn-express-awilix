@@ -14,11 +14,6 @@ export type EmitOptions = {
 
 export type EventSubscriber<T = unknown> = (event: EventData<T>) => Promise<void>;
 
-export type SubscriberArgs<T = unknown> = {
-  event: EventData<T>;
-  container: import("awilix").AwilixContainer<import("./container").Cradle>;
-};
-
 export type SubscriberConfig = {
   event: string | string[];
 };

@@ -1,9 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { AwilixContainer } from "awilix";
-import type { Cradle } from "./container";
-import type { EventBus, SubscriberArgs, SubscriberConfig } from "./event-bus";
+import type { Cradle } from "./container.js";
+import type { EventBus, EventData, SubscriberConfig } from "./event-bus.js";
 import type { Logger } from "pino";
+
+export type SubscriberArgs<T = unknown> = {
+  event: EventData<T>;
+  container: AwilixContainer<Cradle>;
+};
 
 export async function loadSubscribers(
   eventBus: EventBus,

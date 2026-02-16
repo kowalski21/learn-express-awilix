@@ -3,11 +3,11 @@ import qs from "qs";
 import multer from "multer";
 import crypto from "node:crypto";
 import path from "node:path";
-import { createAuthHandler } from "./auth";
-import { scopePerRequest } from "./middleware/scope-per-request";
-import { createAuthenticate } from "./middleware/authenticate";
-import { createExpressLogger } from "./logger";
-import container from "./container";
+import { createAuthHandler } from "./auth.js";
+import { scopePerRequest } from "./middleware/scope-per-request.js";
+import { createAuthenticate } from "./middleware/authenticate.js";
+import { createExpressLogger } from "./logger.js";
+import container from "./container.js";
 
 const upload = multer({ storage: multer.memoryStorage() });
 
@@ -34,6 +34,7 @@ export default async function createApp(): Promise<express.Application> {
     const env = req.container.resolve("env");
     // console.log(env.LOG_STYLE);
     const eventBus = req.container.resolve("eventBus");
+
     eventBus.emit({ name: "test.event", data: { username: "devops", version: "v1" } });
     res.json({ message: "Hello World" });
   });

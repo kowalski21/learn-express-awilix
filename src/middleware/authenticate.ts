@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
-import { fromNodeHeaders } from "../auth";
-import type { Auth } from "../auth";
+import { fromNodeHeaders } from "../auth.js";
+import type { Auth } from "../auth.js";
 
 export function createAuthenticate(auth: Auth): RequestHandler {
   return async (req, res, next) => {

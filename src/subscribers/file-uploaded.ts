@@ -1,4 +1,5 @@
-import type { SubscriberArgs, SubscriberConfig } from "../event-bus";
+import type { SubscriberConfig } from "../event-bus.js";
+import type { SubscriberArgs } from "../subscribers.js";
 
 type FileUploadedData = {
   key: string;

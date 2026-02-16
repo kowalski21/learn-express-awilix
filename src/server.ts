@@ -1,11 +1,11 @@
 import http from "node:http";
 import type { TerminusOptions } from "@godaddy/terminus";
 import { createTerminus } from "@godaddy/terminus";
-import { useEnv } from "./env";
-import { useLogger } from "./logger";
-import createApp from "./app";
-import container from "./container";
-import { loadSubscribers } from "./subscribers";
+import { useEnv } from "./env.js";
+import { useLogger } from "./logger.js";
+import createApp from "./app.js";
+import container from "./container.js";
+import { loadSubscribers } from "./subscribers.js";
 
 const env = useEnv();
 const logger = useLogger();

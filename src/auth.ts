@@ -2,8 +2,8 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { username } from "better-auth/plugins";
 import { toNodeHandler } from "better-auth/node";
-import type { Db } from "./db";
-import type { Env } from "./env";
+import type { Db } from "./db/index.js";
+import type { Env } from "./env.js";
 
 export function createAuth(db: Db, env: Env) {
   return betterAuth({

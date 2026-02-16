@@ -1,5 +1,5 @@
 import { S3Client, type S3ClientConfig } from "@aws-sdk/client-s3";
-import type { Env } from "./env";
+import type { Env } from "./env.js";
 
 export function createS3ClientConfig(env: Env): S3ClientConfig {
   return {

@@ -3,7 +3,7 @@ import { type Options as PinoHttpOptions, pinoHttp } from "pino-http";
 import { httpPrintFactory } from "pino-http-print";
 import { build as pinoPretty } from "pino-pretty";
 import type { RequestHandler } from "express";
-import { useEnv } from "./env";
+import { useEnv } from "./env.js";
 
 let _logger: Logger | undefined;
 

@@ -1,6 +1,6 @@
 import type { AwilixContainer } from "awilix";
-import type { Cradle } from "../container";
-import type { Auth } from "../auth";
+import type { Cradle } from "../container.js";
+import type { Auth } from "../auth.js";
 
 type AuthSession = NonNullable<
   Awaited<ReturnType<Auth["api"]["getSession"]>>
