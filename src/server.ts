@@ -1,0 +1,53 @@
+import http from "node:http";
+import type { TerminusOptions } from "@godaddy/terminus";
+import { createTerminus } from "@godaddy/terminus";
+import { useEnv } from "./env";
+import { useLogger } from "./logger";
+import createApp from "./app";
+
+const env = useEnv();
+const logger = useLogger();
+
+export async function createServer(): Promise<http.Server> {
+  const server = http.createServer(await createApp());
+
+  const terminusOptions: TerminusOptions = {
+    signals: ["SIGINT", "SIGTERM"],
+    healthChecks: {
+      "/health": async () => {
+        // add checks here (db, redis, etc.)
+      },
+    },
+    beforeShutdown: async () => {
+      logger.info("Shutting down...");
+    },
+    onSignal: async () => {
+      // cleanup: close db connections, flush logs, etc.
+      logger.info("Cleanup complete");
+    },
+    onShutdown: async () => {
+      logger.info("Server shut down");
+    },
+  };
+
+  createTerminus(server, terminusOptions);
+
+  return server;
+}
+
+export async function startServer(): Promise<void> {
+  const server = await createServer();
+
+  server
+    .listen(env.PORT, () => {
+      logger.info(`Server running on http://localhost:${env.PORT}`);
+    })
+    .once("error", (err: NodeJS.ErrnoException) => {
+      if (err.code === "EADDRINUSE") {
+        logger.error(`Port ${env.PORT} is already in use`);
+        process.exit(1);
+      }
+
+      throw err;
+    });
+}
