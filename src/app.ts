@@ -8,7 +8,10 @@ import { scopePerRequest } from "./middleware/scope-per-request.js";
 import { createAuthenticate } from "./middleware/authenticate.js";
 import { createExpressLogger } from "./logger.js";
 import container from "./container.js";
+import { setupRestateRouter } from "./routers/restate.js";
 
+import { restateClient } from "./lib/client.js";
+import { CheckoutWorkflow } from "./workflows/checkout.js";
 const upload = multer({ storage: multer.memoryStorage() });
 
 export default async function createApp(): Promise<express.Application> {
@@ -28,11 +31,24 @@ export default async function createApp(): Promise<express.Application> {
   app.use(createExpressLogger());
   app.use(scopePerRequest(container));
 
+  setupRestateRouter({ app, basePath: "/api/restate", container });
+
   const authenticate = createAuthenticate(auth);
 
-  app.get("/", (req, res) => {
+  app.get("/", async (req, res) => {
     const env = req.container.resolve("env");
     // console.log(env.LOG_STYLE);
+    const result = await restateClient.serviceClient<CheckoutWorkflow>({ name: "CheckoutWorkflow" }).run({
+      userId: "kowalski21",
+      items: [
+        {
+          quantity: 4,
+          productId: "djsdjsfojsdofj",
+        },
+      ],
+      amount: 500,
+    });
+
     const eventBus = req.container.resolve("eventBus");
 
     eventBus.emit({ name: "test.event", data: { username: "devops", version: "v1" } });
