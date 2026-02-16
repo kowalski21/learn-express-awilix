@@ -9,7 +9,8 @@ const createOrder = createStep({
   name: "CreateOrder",
   run: async (saga, input: { userId: string; items: Array<{ productId: string; quantity: number }> }) => {
     const order = { id: `order_${Date.now()}`, userId: input.userId, items: input.items, status: "pending" };
-    saga.services.logger.info({ orderId: order.id }, "Order created");
+
+    saga.ctx.console.info({ orderId: order.id }, "Order created");
     return new StepResponse({ orderId: order.id }, { orderId: order.id });
   },
   compensate: async (saga, data) => {
@@ -25,7 +26,7 @@ const reserveInventory = createStep({
     const reservationIds: string[] = [];
     for (const item of input.items) {
       const id = `res_${Date.now()}`;
-      saga.services.logger.info(
+      saga.ctx.console.info(
         { reservationId: id, productId: item.productId, quantity: item.quantity },
         "Inventory reserved",
       );
@@ -36,7 +37,7 @@ const reserveInventory = createStep({
   compensate: async (saga, data) => {
     if ("reservationIds" in data) {
       for (const id of data.reservationIds) {
-        saga.services.logger.info({ reservationId: id }, "Inventory released (compensated)");
+        saga.ctx.console.info({ reservationId: id }, "Inventory released (compensated)");
       }
     }
   },
@@ -49,7 +50,7 @@ const chargePayment = createStep({
       throw new Error("Payment declined: amount exceeds limit");
     }
     const paymentId = `pay_${Date.now()}`;
-    saga.services.logger.info({ paymentId, amount: input.amount }, "Payment charged");
+    saga.ctx.console.info({ paymentId, amount: input.amount }, "Payment charged");
     return new StepResponse({ paymentId }, { paymentId });
   },
   compensate: async (saga, data) => {
@@ -62,7 +63,7 @@ const chargePayment = createStep({
 const confirmOrder = createStep({
   name: "ConfirmOrder",
   run: async (saga, input: { orderId: string }) => {
-    saga.services.logger.info({ orderId: input.orderId }, "Order confirmed");
+    saga.ctx.console.info({ orderId: input.orderId }, "Order confirmed");
     return new StepResponse({ confirmed: true }, { orderId: input.orderId });
   },
   compensate: async (saga, data) => {
