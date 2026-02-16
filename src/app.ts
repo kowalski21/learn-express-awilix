@@ -3,7 +3,9 @@ import qs from "qs";
 import multer from "multer";
 import crypto from "node:crypto";
 import path from "node:path";
+import { createAuthHandler } from "./auth";
 import { scopePerRequest } from "./middleware/scope-per-request";
+import { createAuthenticate } from "./middleware/authenticate";
 import { createExpressLogger } from "./logger";
 import container from "./container";
 
@@ -19,14 +21,23 @@ export default async function createApp(): Promise<express.Application> {
   app.all("/uploads", (req, res) => tusServer.handle(req, res));
   app.all("/uploads/*", (req, res) => tusServer.handle(req, res));
 
+  const auth = container.resolve("auth");
+  app.all("/api/auth/*", createAuthHandler(auth));
+
   app.use(express.json());
   app.use(createExpressLogger());
   app.use(scopePerRequest(container));
+
+  const authenticate = createAuthenticate(auth);
 
   app.get("/", (req, res) => {
     const env = req.container.resolve("env");
     // console.log(env.LOG_STYLE);
     res.json({ message: "Hello World" });
+  });
+
+  app.get("/api/me", authenticate, (req, res) => {
+    res.json({ user: req.user });
   });
 
   app.post("/files", upload.single("file"), async (req, res) => {

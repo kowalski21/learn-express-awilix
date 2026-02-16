@@ -14,6 +14,8 @@ const envSchema = z.object({
   S3_SECRET_KEY: z.string().optional(),
   S3_FORCE_PATH_STYLE: z.coerce.boolean().default(true),
   DATABASE_URL: z.string().default("postgres://localhost:5432/app"),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: z.string().url().default("http://localhost:8000"),
 });
 
 export type Env = z.infer<typeof envSchema>;

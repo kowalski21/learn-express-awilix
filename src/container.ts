@@ -5,6 +5,7 @@ import { createTusServer } from "./tus";
 import { createS3Client, createS3ClientConfig } from "./s3-client";
 import { StorageService } from "./storage";
 import { createDb, type Db, type DbConnection } from "./db";
+import { createAuth, type Auth } from "./auth";
 import type { Logger } from "pino";
 import type { Server as TusServer } from "@tus/server";
 import type { S3Client } from "@aws-sdk/client-s3";
@@ -17,12 +18,14 @@ export interface Cradle {
   tusServer: TusServer;
   db: Db;
   dbConnection: DbConnection;
+  auth: Auth;
 }
 
 const env = useEnv();
 const logger = useLogger();
 const s3Client = createS3Client(env);
 const { db, connection: dbConnection } = createDb(env.DATABASE_URL);
+const auth = createAuth(db, env);
 
 const container = createContainer<Cradle>();
 
@@ -41,6 +44,7 @@ container.register({
   ),
   db: asValue(db),
   dbConnection: asValue(dbConnection),
+  auth: asValue(auth),
 });
 
 export default container;
