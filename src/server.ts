@@ -4,6 +4,7 @@ import { createTerminus } from "@godaddy/terminus";
 import { useEnv } from "./env";
 import { useLogger } from "./logger";
 import createApp from "./app";
+import container from "./container";
 
 const env = useEnv();
 const logger = useLogger();
@@ -22,7 +23,8 @@ export async function createServer(): Promise<http.Server> {
       logger.info("Shutting down...");
     },
     onSignal: async () => {
-      // cleanup: close db connections, flush logs, etc.
+      const dbConnection = container.resolve("dbConnection");
+      await dbConnection.end();
       logger.info("Cleanup complete");
     },
     onShutdown: async () => {
