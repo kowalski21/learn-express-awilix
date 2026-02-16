@@ -14,6 +14,8 @@ const envSchema = z.object({
   S3_SECRET_KEY: z.string().optional(),
   S3_FORCE_PATH_STYLE: z.coerce.boolean().default(true),
   DATABASE_URL: z.string().default("postgres://localhost:5432/app"),
+  REDIS_URL: z.string().default("redis://localhost:6379"),
+  REDIS_EVENTS_QUEUE: z.string().default("events"),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.string().url().default("http://localhost:8000"),
 });

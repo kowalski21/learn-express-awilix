@@ -5,6 +5,7 @@ import { useEnv } from "./env";
 import { useLogger } from "./logger";
 import createApp from "./app";
 import container from "./container";
+import { loadSubscribers } from "./subscribers";
 
 const env = useEnv();
 const logger = useLogger();
@@ -16,14 +17,20 @@ export async function createServer(): Promise<http.Server> {
     signals: ["SIGINT", "SIGTERM"],
     healthChecks: {
       "/health": async () => {
-        // add checks here (db, redis, etc.)
+        const redis = container.resolve("redis");
+        await redis.ping();
       },
     },
     beforeShutdown: async () => {
       logger.info("Shutting down...");
     },
     onSignal: async () => {
+      const eventBus = container.resolve("eventBus");
+      const redis = container.resolve("redis");
       const dbConnection = container.resolve("dbConnection");
+
+      await eventBus.shutdown();
+      redis.disconnect();
       await dbConnection.end();
       logger.info("Cleanup complete");
     },
@@ -41,6 +48,10 @@ export async function createServer(): Promise<http.Server> {
 
 export async function startServer(): Promise<void> {
   const server = await createServer();
+
+  const eventBus = container.resolve("eventBus");
+  await loadSubscribers(eventBus, container, logger);
+  await eventBus.start();
 
   server
     .listen(env.PORT, () => {

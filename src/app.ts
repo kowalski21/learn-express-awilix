@@ -33,6 +33,8 @@ export default async function createApp(): Promise<express.Application> {
   app.get("/", (req, res) => {
     const env = req.container.resolve("env");
     // console.log(env.LOG_STYLE);
+    const eventBus = req.container.resolve("eventBus");
+    eventBus.emit({ name: "test.event", data: { username: "devops", version: "v1" } });
     res.json({ message: "Hello World" });
   });
 
@@ -51,6 +53,12 @@ export default async function createApp(): Promise<express.Application> {
     const key = `${crypto.randomUUID()}${ext}`;
 
     await storageService.write(key, req.file.buffer, req.file.mimetype);
+
+    const eventBus = req.container.resolve("eventBus");
+    await eventBus.emit({
+      name: "file.uploaded",
+      data: { key, originalName: req.file.originalname, size: req.file.size, mimetype: req.file.mimetype },
+    });
 
     res.status(201).json({
       key,
