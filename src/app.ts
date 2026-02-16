@@ -7,6 +7,7 @@ import { createAuthHandler } from "./auth.js";
 import { scopePerRequest } from "./middleware/scope-per-request.js";
 import { createAuthenticate } from "./middleware/authenticate.js";
 import { errorHandler } from "./middleware/error-handler.js";
+import { asyncHandler } from "./utils/async-handler.js";
 import { createExpressLogger } from "./logger.js";
 import container from "./container.js";
 import { setupRestateRouter } from "./routers/restate.js";
@@ -36,7 +37,7 @@ export default async function createApp(): Promise<express.Application> {
 
   const authenticate = createAuthenticate(auth);
 
-  app.get("/", async (req, res) => {
+  app.get("/", asyncHandler(async (req, res) => {
     const env = req.container.resolve("env");
     // console.log(env.LOG_STYLE);
     const result = await restateClient.serviceClient<CheckoutWorkflow>({ name: "CheckoutWorkflow" }).run({
@@ -54,13 +55,13 @@ export default async function createApp(): Promise<express.Application> {
 
     // eventBus.emit({ name: "test.event", data: { username: "devops", version: "v1" } });
     res.json({ message: "Hello World", result });
-  });
+  }));
 
   app.get("/api/me", authenticate, (req, res) => {
     res.json({ user: req.user });
   });
 
-  app.post("/files", upload.single("file"), async (req, res) => {
+  app.post("/files", upload.single("file"), asyncHandler(async (req, res) => {
     if (!req.file) {
       res.status(400).json({ error: "No file provided" });
       return;
@@ -84,7 +85,7 @@ export default async function createApp(): Promise<express.Application> {
       size: req.file.size,
       mimetype: req.file.mimetype,
     });
-  });
+  }));
 
   app.use(errorHandler);
 
