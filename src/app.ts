@@ -9,7 +9,7 @@ import { createAuthenticate } from "./middleware/authenticate.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { asyncHandler } from "./utils/async-handler.js";
 import { createExpressLogger } from "./logger.js";
-import container from "./container.js";
+import container, { setupContainer } from "./container.js";
 import { setupRestateRouter } from "./routers/restate.js";
 
 import { restateClient } from "./lib/client.js";
@@ -17,6 +17,8 @@ import { CheckoutWorkflow } from "./workflows/checkout.js";
 const upload = multer({ storage: multer.memoryStorage() });
 
 export default async function createApp(): Promise<express.Application> {
+  setupContainer();
+
   const app = express();
 
   app.disable("x-powered-by");
