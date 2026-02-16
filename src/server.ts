@@ -30,7 +30,9 @@ export async function createServer(): Promise<http.Server> {
     },
   };
 
-  createTerminus(server, terminusOptions);
+  if (env.NODE_ENV !== "development") {
+    createTerminus(server, terminusOptions);
+  }
 
   return server;
 }

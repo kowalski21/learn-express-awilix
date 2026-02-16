@@ -16,7 +16,7 @@ export default async function createApp(): Promise<express.Application> {
 
   app.get("/", (req, res) => {
     const env = req.container.resolve("env");
-    console.log(env.LOG_STYLE);
+    // console.log(env.LOG_STYLE);
     res.json({ message: "Hello World" });
   });
 
