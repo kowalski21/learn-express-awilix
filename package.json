@@ -20,6 +20,8 @@
     "@aws-sdk/client-s3": "^3.990.0",
     "@aws-sdk/lib-storage": "^3.990.0",
     "@godaddy/terminus": "^4.12.1",
+    "@kowalski21/restate-saga": "^0.3.0",
+    "@restatedev/restate-sdk": "^1.10.2",
     "@tus/file-store": "^2.0.0",
     "@tus/s3-store": "^2.0.1",
     "@tus/server": "^2.3.0",
